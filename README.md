@@ -78,4 +78,23 @@ If I were trimming it down:
 
 ---
 
+## POC screenshots
+
+Simulated demo data only—no live APIs connected.
+
+<table>
+  <tr>
+    <td><img src="poc_screenshots/poc_home.png" alt="Home" width="240" /></td>
+    <td><img src="poc_screenshots/poc_portfolio.png" alt="Portfolio" width="240" /></td>
+    <td><img src="poc_screenshots/poc_bids.png" alt="IPO & Bids" width="240" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Home</sub></td>
+    <td align="center"><sub>Portfolio</sub></td>
+    <td align="center"><sub>IPO & Bids</sub></td>
+  </tr>
+</table>
+
+---
+
 — Masum. A small Flutter POC (`kite_redesign_poc/`, demo data only) is in this repo, with release APKs under Releases. Personal screenshots of my real Kite account are intentionally kept out of the public repo.
