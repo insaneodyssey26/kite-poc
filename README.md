@@ -84,14 +84,25 @@ Simulated demo data only—no live APIs connected.
 
 <table>
   <tr>
-    <td><img src="poc_screenshots/poc_home.png" alt="Home" width="240" /></td>
-    <td><img src="poc_screenshots/poc_portfolio.png" alt="Portfolio" width="240" /></td>
-    <td><img src="poc_screenshots/poc_bids.png" alt="IPO & Bids" width="240" /></td>
+    <td><img src="poc_screenshots/poc_home.png" alt="Home" width="230" /></td>
+    <td><img src="poc_screenshots/poc_portfolio.png" alt="Portfolio" width="230" /></td>
+    <td><img src="poc_screenshots/poc_screeners.png" alt="Screeners" width="230" /></td>
   </tr>
   <tr>
     <td align="center"><sub>Home</sub></td>
     <td align="center"><sub>Portfolio</sub></td>
-    <td align="center"><sub>IPO & Bids</sub></td>
+    <td align="center"><sub>Screeners</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td><img src="poc_screenshots/poc_home_bottom.png" alt="Home (scrolled)" width="230" /></td>
+    <td><img src="poc_screenshots/poc_demo_notes.png" alt="What changed" width="230" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Home (scrolled)</sub></td>
+    <td align="center"><sub>What changed</sub></td>
   </tr>
 </table>
 
