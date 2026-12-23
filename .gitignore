@@ -1,0 +1,21 @@
+# Build & Flutter artifacts
+kite_redesign_poc/build/
+kite_redesign_poc/.dart_tool/
+kite_redesign_poc/.flutter-plugins*
+kite_redesign_poc/.packages
+kite_redesign_poc/.metadata
+kite_redesign_poc/android/.gradle/
+kite_redesign_poc/android/local.properties
+kite_redesign_poc/android/captures/
+kite_redesign_poc/android/app/debug/
+kite_redesign_poc/android/app/profile/
+kite_redesign_poc/android/app/release/
+
+# Local raw screenshots (kept out of git)
+screenshots/
+
+# OS / editor
+.DS_Store
+.idea/
+*.iml
+.vscode/
