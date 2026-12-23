@@ -12,12 +12,16 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.snapshot,
+    required this.hideAmounts,
+    required this.onTogglePrivacy,
     required this.onOpenPortfolio,
     required this.onOpenBids,
     required this.onSimulateStall,
   });
 
   final MarketSnapshot snapshot;
+  final bool hideAmounts;
+  final VoidCallback onTogglePrivacy;
   final VoidCallback onOpenPortfolio;
   final VoidCallback onOpenBids;
   final VoidCallback onSimulateStall;
@@ -73,6 +77,7 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         _AccountSummaryCard(
           snapshot: widget.snapshot,
+          hideAmounts: widget.hideAmounts,
           onTapHoldings: widget.onOpenPortfolio,
         ),
         const SizedBox(height: 12),
@@ -81,20 +86,26 @@ class _HomeScreenState extends State<HomeScreen> {
             Expanded(
               child: _MiniStatCard(
                 label: 'Funds',
-                value: Formatters.inr(widget.snapshot.funds),
+                value: widget.hideAmounts
+                    ? '••••'
+                    : Formatters.inr(widget.snapshot.funds),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: _MiniStatCard(
                 label: 'Positions (1)',
-                value: Formatters.inr(
-                  widget.snapshot.openPositionsPnl,
-                  showSign: true,
-                ),
-                valueColor: widget.snapshot.openPositionsPnl >= 0
-                    ? Palette.gain
-                    : Palette.loss,
+                value: widget.hideAmounts
+                    ? '••••'
+                    : Formatters.inr(
+                        widget.snapshot.openPositionsPnl,
+                        showSign: true,
+                      ),
+                valueColor: widget.hideAmounts
+                    ? Palette.textPrimary
+                    : (widget.snapshot.openPositionsPnl >= 0
+                        ? Palette.gain
+                        : Palette.loss),
               ),
             ),
           ],
@@ -111,18 +122,40 @@ class _HomeScreenState extends State<HomeScreen> {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            TextButton(
-              onPressed: widget.onOpenPortfolio,
-              style: TextButton.styleFrom(
-                foregroundColor: Palette.kiteBlue,
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(0, 0),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: const Text(
-                'All holdings',
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
-              ),
+            Row(
+              children: [
+                IconButton(
+                  onPressed: widget.onTogglePrivacy,
+                  tooltip:
+                      widget.hideAmounts ? 'Show amounts' : 'Hide amounts',
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                    minWidth: 28,
+                    minHeight: 28,
+                  ),
+                  icon: Icon(
+                    widget.hideAmounts ? LucideIcons.eyeOff : LucideIcons.eye,
+                    size: 16,
+                    color: Palette.textMuted,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                TextButton(
+                  onPressed: widget.onOpenPortfolio,
+                  style: TextButton.styleFrom(
+                    foregroundColor: Palette.kiteBlue,
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 0),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: const Text(
+                    'All holdings',
+                    style:
+                        TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -158,7 +191,10 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             children: [
               for (var i = 0; i < movers.length; i++) ...[
-                _MoverRow(holding: movers[i]),
+                _MoverRow(
+                  holding: movers[i],
+                  hideAmounts: widget.hideAmounts,
+                ),
                 if (i < movers.length - 1)
                   const Divider(
                     height: 1,
@@ -377,10 +413,12 @@ class _SortChip extends StatelessWidget {
 class _AccountSummaryCard extends StatelessWidget {
   const _AccountSummaryCard({
     required this.snapshot,
+    required this.hideAmounts,
     required this.onTapHoldings,
   });
 
   final MarketSnapshot snapshot;
+  final bool hideAmounts;
   final VoidCallback onTapHoldings;
 
   @override
@@ -405,11 +443,15 @@ class _AccountSummaryCard extends StatelessWidget {
               children: [
                 _MetricColumn(
                   label: 'Invested',
-                  value: Formatters.compactInr(snapshot.totalInvested),
+                  value: hideAmounts
+                      ? '•••••'
+                      : Formatters.compactInr(snapshot.totalInvested),
                 ),
                 _MetricColumn(
                   label: 'Current',
-                  value: Formatters.compactInr(snapshot.totalCurrent),
+                  value: hideAmounts
+                      ? '•••••'
+                      : Formatters.compactInr(snapshot.totalCurrent),
                   alignEnd: true,
                 ),
               ],
@@ -426,10 +468,12 @@ class _AccountSummaryCard extends StatelessWidget {
                   style: TextStyle(color: Palette.textMuted, fontSize: 13),
                 ),
                 Text(
-                  '${Formatters.compactInr(snapshot.totalPnl, showSign: true)} '
-                  '(${Formatters.signedPercent(snapshot.totalPnlPercent)})',
+                  hideAmounts
+                      ? '•••••'
+                      : '${Formatters.compactInr(snapshot.totalPnl, showSign: true)} '
+                          '(${Formatters.signedPercent(snapshot.totalPnlPercent)})',
                   style: TextStyle(
-                    color: pnlColor,
+                    color: hideAmounts ? Palette.textMuted : pnlColor,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -446,10 +490,12 @@ class _AccountSummaryCard extends StatelessWidget {
                   style: TextStyle(color: Palette.textMuted, fontSize: 12.5),
                 ),
                 Text(
-                  '${Formatters.inr(snapshot.dayPnl, showSign: true)} '
-                  '(${Formatters.signedPercent(snapshot.dayPnlPercent)})',
+                  hideAmounts
+                      ? '••••'
+                      : '${Formatters.inr(snapshot.dayPnl, showSign: true)} '
+                          '(${Formatters.signedPercent(snapshot.dayPnlPercent)})',
                   style: TextStyle(
-                    color: dayColor,
+                    color: hideAmounts ? Palette.textMuted : dayColor,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w500,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -544,9 +590,13 @@ class _MiniStatCard extends StatelessWidget {
 }
 
 class _MoverRow extends StatelessWidget {
-  const _MoverRow({required this.holding});
+  const _MoverRow({
+    required this.holding,
+    required this.hideAmounts,
+  });
 
   final Holding holding;
+  final bool hideAmounts;
 
   @override
   Widget build(BuildContext context) {
@@ -561,7 +611,7 @@ class _MoverRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  holding.symbol,
+                  hideAmounts ? '••••••' : holding.symbol,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -572,7 +622,7 @@ class _MoverRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${holding.qty} qty',
+                  hideAmounts ? '•• qty' : '${holding.qty} qty',
                   style: const TextStyle(
                     color: Palette.textMuted,
                     fontSize: 11.5,
@@ -593,7 +643,7 @@ class _MoverRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  Formatters.number(holding.ltp),
+                  hideAmounts ? '•••••' : Formatters.number(holding.ltp),
                   style: const TextStyle(
                     color: Palette.textPrimary,
                     fontSize: 13.5,
@@ -603,9 +653,11 @@ class _MoverRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  Formatters.signedPercent(holding.dayChangePercent),
+                  hideAmounts
+                      ? '••••'
+                      : Formatters.signedPercent(holding.dayChangePercent),
                   style: TextStyle(
-                    color: color,
+                    color: hideAmounts ? Palette.textMuted : color,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w500,
                     fontFeatures: const [FontFeature.tabularFigures()],

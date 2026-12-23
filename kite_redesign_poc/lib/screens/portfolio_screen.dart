@@ -1,13 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../models/market_models.dart';
 import '../services/mock_ticker_service.dart';
 import '../widgets/sparkline.dart';
 
 class PortfolioScreen extends StatefulWidget {
-  const PortfolioScreen({super.key, required this.snapshot});
+  const PortfolioScreen({
+    super.key,
+    required this.snapshot,
+    required this.hideAmounts,
+    required this.onTogglePrivacy,
+  });
 
   final MarketSnapshot snapshot;
+  final bool hideAmounts;
+  final VoidCallback onTogglePrivacy;
 
   @override
   State<PortfolioScreen> createState() => _PortfolioScreenState();
@@ -39,11 +47,15 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                 children: [
                   _ValuePair(
                     label: 'Invested',
-                    value: Formatters.number(s.totalInvested),
+                    value: widget.hideAmounts
+                        ? '•••••'
+                        : Formatters.number(s.totalInvested),
                   ),
                   _ValuePair(
                     label: 'Current',
-                    value: Formatters.number(s.totalCurrent),
+                    value: widget.hideAmounts
+                        ? '•••••'
+                        : Formatters.number(s.totalCurrent),
                     alignEnd: true,
                   ),
                 ],
@@ -60,10 +72,12 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                     style: TextStyle(color: Palette.textMuted, fontSize: 13),
                   ),
                   Text(
-                    '${Formatters.number(s.totalPnl)} '
-                    '(${Formatters.signedPercent(s.totalPnlPercent)})',
+                    widget.hideAmounts
+                        ? '•••••'
+                        : '${Formatters.number(s.totalPnl)} '
+                            '(${Formatters.signedPercent(s.totalPnlPercent)})',
                     style: TextStyle(
-                      color: pnlColor,
+                      color: widget.hideAmounts ? Palette.textMuted : pnlColor,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       fontFeatures: const [FontFeature.tabularFigures()],
@@ -80,10 +94,12 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                     style: TextStyle(color: Palette.textMuted, fontSize: 12.5),
                   ),
                   Text(
-                    '${Formatters.inr(s.dayPnl, showSign: true)} '
-                    '(${Formatters.signedPercent(s.dayPnlPercent)})',
+                    widget.hideAmounts
+                        ? '••••'
+                        : '${Formatters.inr(s.dayPnl, showSign: true)} '
+                            '(${Formatters.signedPercent(s.dayPnlPercent)})',
                     style: TextStyle(
-                      color: dayColor,
+                      color: widget.hideAmounts ? Palette.textMuted : dayColor,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w500,
                       fontFeatures: const [FontFeature.tabularFigures()],
@@ -106,7 +122,26 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            FilterChip(
+            Row(
+              children: [
+                IconButton(
+                  onPressed: widget.onTogglePrivacy,
+                  tooltip:
+                      widget.hideAmounts ? 'Show amounts' : 'Hide amounts',
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                    minWidth: 28,
+                    minHeight: 28,
+                  ),
+                  icon: Icon(
+                    widget.hideAmounts ? LucideIcons.eyeOff : LucideIcons.eye,
+                    size: 16,
+                    color: Palette.textMuted,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                FilterChip(
               label: const Text('1D sparklines'),
               selected: _showSparklines,
               onSelected: (value) => setState(() => _showSparklines = value),
@@ -125,6 +160,8 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
               checkmarkColor: Palette.kiteBlue,
               visualDensity: VisualDensity.compact,
             ),
+              ],
+            ),
           ],
         ),
         const SizedBox(height: 6),
@@ -140,6 +177,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                 _HoldingRow(
                   holding: s.holdings[i],
                   showSparkline: _showSparklines,
+                  hideAmounts: widget.hideAmounts,
                 ),
                 if (i < s.holdings.length - 1)
                   const Divider(
@@ -197,10 +235,12 @@ class _HoldingRow extends StatelessWidget {
   const _HoldingRow({
     required this.holding,
     required this.showSparkline,
+    required this.hideAmounts,
   });
 
   final Holding holding;
   final bool showSparkline;
+  final bool hideAmounts;
 
   @override
   Widget build(BuildContext context) {
@@ -217,7 +257,9 @@ class _HoldingRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Qty. ${holding.qty}  ·  Avg. ${Formatters.number(holding.avgPrice)}',
+                  hideAmounts
+                      ? 'Qty. ••  ·  Avg. ••••'
+                      : 'Qty. ${holding.qty}  ·  Avg. ${Formatters.number(holding.avgPrice)}',
                   style: const TextStyle(
                     color: Palette.textMuted,
                     fontSize: 11,
@@ -226,7 +268,7 @@ class _HoldingRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  holding.symbol,
+                  hideAmounts ? '••••••' : holding.symbol,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -237,7 +279,9 @@ class _HoldingRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'Invested ${Formatters.number(holding.invested)}',
+                  hideAmounts
+                      ? 'Invested •••••'
+                      : 'Invested ${Formatters.number(holding.invested)}',
                   style: const TextStyle(
                     color: Palette.textMuted,
                     fontSize: 11.5,
@@ -263,18 +307,20 @@ class _HoldingRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  Formatters.signedPercent(holding.pnlPercent),
+                  hideAmounts
+                      ? '••••'
+                      : Formatters.signedPercent(holding.pnlPercent),
                   style: TextStyle(
-                    color: pnlColor,
+                    color: hideAmounts ? Palette.textMuted : pnlColor,
                     fontSize: 11.5,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  Formatters.number(holding.pnl),
+                  hideAmounts ? '•••••' : Formatters.number(holding.pnl),
                   style: TextStyle(
-                    color: pnlColor,
+                    color: hideAmounts ? Palette.textMuted : pnlColor,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -282,10 +328,12 @@ class _HoldingRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'LTP ${Formatters.number(holding.ltp)} '
-                  '(${Formatters.signedPercent(holding.dayChangePercent)})',
+                  hideAmounts
+                      ? 'LTP ••••'
+                      : 'LTP ${Formatters.number(holding.ltp)} '
+                          '(${Formatters.signedPercent(holding.dayChangePercent)})',
                   style: TextStyle(
-                    color: dayColor,
+                    color: hideAmounts ? Palette.textMuted : dayColor,
                     fontSize: 11,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),

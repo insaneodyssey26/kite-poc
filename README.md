@@ -99,10 +99,12 @@ Simulated demo data only—no live APIs connected.
   <tr>
     <td><img src="poc_screenshots/poc_home_bottom.png" alt="Home (scrolled)" width="230" /></td>
     <td><img src="poc_screenshots/poc_demo_notes.png" alt="What changed" width="230" /></td>
+    <td><img src="poc_screenshots/poc_privacy.png" alt="Privacy mode" width="230" /></td>
   </tr>
   <tr>
     <td align="center"><sub>Home (scrolled)</sub></td>
     <td align="center"><sub>What changed</sub></td>
+    <td align="center"><sub>Privacy mode</sub></td>
   </tr>
 </table>
 

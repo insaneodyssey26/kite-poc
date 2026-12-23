@@ -62,8 +62,11 @@ class _RootShellState extends State<_RootShell> {
   /// Maintains a real tab back stack so pressing Back from IPO & Bids or
   /// Portfolio returns to the previous tab instead of closing the app.
   final List<int> _tabHistory = [0];
+  bool _hideAmounts = false;
 
   int get _tabIndex => _tabHistory.last;
+
+  void _togglePrivacy() => setState(() => _hideAmounts = !_hideAmounts);
 
   void _selectTab(int index) {
     if (index == _tabIndex) return;
@@ -101,11 +104,17 @@ class _RootShellState extends State<_RootShell> {
           final pages = [
             HomeScreen(
               snapshot: snapshot,
+              hideAmounts: _hideAmounts,
+              onTogglePrivacy: _togglePrivacy,
               onOpenPortfolio: () => _selectTab(1),
               onOpenBids: () => _selectTab(2),
               onSimulateStall: _ticker.simulateStall,
             ),
-            PortfolioScreen(snapshot: snapshot),
+            PortfolioScreen(
+              snapshot: snapshot,
+              hideAmounts: _hideAmounts,
+              onTogglePrivacy: _togglePrivacy,
+            ),
             const _BidsStubScreen(),
           ];
 
